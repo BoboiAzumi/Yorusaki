@@ -2,7 +2,7 @@ import { InferenceSession, Tensor } from "onnxruntime-web";
 import { Model } from "./Models";
 import { BoundingBox } from "./BoundingBoxTypes";
 import { NonMaxSuppresion } from "./NonMaxSuppression";
-import { createCanvas, CanvasRenderingContext2D, loadImage } from "canvas";
+import { createCanvas, loadImage } from "./Canvas";
 import { Scaling } from "./Scaling";
 
 const color = ["red", "blue", "green", "purple", "orange", "brown", "gray", "#4800a6", "#0a6500", "#009c2f"]
@@ -55,7 +55,8 @@ export async function Inference(tensor: Tensor, runtime: InferenceSession, model
     const filteringBox = NonMaxSuppresion(box)
 
     const canvas = createCanvas(dimension.w, dimension.h)
-    const ctx: CanvasRenderingContext2D = canvas.getContext("2d")
+    const ctx = canvas.getContext("2d")
+    if (!ctx) throw new Error("Failed to get 2D canvas context")
 
     ctx.drawImage(await loadImage(ObjectURL), 0, 0, dimension.w, dimension.h)
 
